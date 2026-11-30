@@ -42,6 +42,8 @@
   opacity: 0;
   cursor: pointer;
   border-radius: inherit;
+  /* Stay above the image even when a section lifts it with z-index (e.g. the hero). */
+  z-index: 10;
   transition: opacity 0.15s ease;
 }
 .cms-edit-image-wrap:hover .cms-edit-image-overlay,
