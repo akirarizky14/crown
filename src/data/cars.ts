@@ -14,4 +14,8 @@ export interface Car {
   available?: boolean
 }
 
-export const CATEGORIES = ['Semua', 'City Car', 'Wedding', 'Corporate', 'Electric Car']
+/** The "show everything" filter; not a real category. */
+export const ALL_CATEGORY = 'Semua'
+
+/** Used only if the CRM's category list can't be loaded. */
+export const FALLBACK_CATEGORIES = ['City Car', 'Wedding', 'Corporate', 'Electric Car']

@@ -5,6 +5,7 @@ import Footer from '../../components/Footer/Footer'
 import BookingModal from '../../components/BookingModal/BookingModal'
 import type { Car } from '../../data/cars'
 import { fetchCarBySlug } from '../../data/carApi'
+import Skeleton from '../../components/Skeleton/Skeleton'
 
 function FuelIcon() {
   return (
@@ -72,7 +73,28 @@ function MobilDetail() {
   }
 
   if (!car) {
-    return null
+    return (
+      <section className="container-mobildetail" aria-busy="true" aria-label="Memuat data mobil">
+        <div className="wrapper-mobildetail">
+          <Skeleton width={180} height={14} />
+          <div className="content-mobildetail">
+            <div className="image-mobildetail">
+              <Skeleton height="100%" radius={24} />
+            </div>
+            <div className="info-mobildetail">
+              <Skeleton width="75%" height={32} />
+              <Skeleton width="20%" height={14} />
+              <div className="spec-grid-mobildetail">
+                {Array.from({ length: 4 }, (_, i) => (
+                  <Skeleton key={i} height={72} radius={16} />
+                ))}
+              </div>
+              <Skeleton width={150} height={48} radius={999} />
+            </div>
+          </div>
+        </div>
+      </section>
+    )
   }
 
   return (

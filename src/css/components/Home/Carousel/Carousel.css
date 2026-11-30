@@ -197,3 +197,36 @@
     height: 140px;
   }
 }
+
+/* ---------- Skeleton while the CMS content loads ---------- */
+.skeleton-carousel{
+  width: 100%;
+}
+.skeleton-carousel-lines{
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.skeleton-carousel-image{
+  position: relative;
+  z-index: 2;
+  width: 90%;
+  max-width: 460px;
+  aspect-ratio: 16 / 10;
+  height: auto !important;
+}
+@media screen and (max-width: 900px){
+  .skeleton-carousel{
+    align-items: center;
+  }
+  .skeleton-carousel-lines{
+    align-items: center;
+  }
+}
+@media screen and (max-width: 480px){
+  .skeleton-carousel-image{
+    width: 80%;
+    max-width: 300px;
+  }
+}

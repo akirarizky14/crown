@@ -65,3 +65,19 @@ body {
     font-size: 0.75rem;
   }
 }
+
+/* ---------- Skeleton loading ---------- */
+.skeleton {
+  display: block;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--color-gray-light) 0%, #f7f7f6 50%, var(--color-gray-light) 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}

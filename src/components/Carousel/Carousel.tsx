@@ -5,6 +5,7 @@ import { fetchSiteSettings, type SiteSettings } from '../../data/siteSettingsApi
 import { isCmsEditMode, notifyCmsPatch } from '../../lib/cmsEditMode'
 import EditableText from '../cms/EditableText'
 import EditableImage from '../cms/EditableImage'
+import Skeleton from '../Skeleton/Skeleton'
 
 const DEFAULT_EYEBROW = 'Rental Mobil Terpercaya di Jakarta'
 const DEFAULT_HEADLINE_PREFIX = 'Temukan Mobil '
@@ -14,19 +15,69 @@ const DEFAULT_HEADLINE = `${DEFAULT_HEADLINE_PREFIX}${DEFAULT_HEADLINE_HIGHLIGHT
 const DEFAULT_SUBHEADLINE =
   'Nikmati pengalaman berkendara nyaman bersama armada pilihan kami. Proses mudah, harga bersahabat, siap antar ke lokasi Anda.'
 const DEFAULT_CTA_LABEL = 'Lihat Mobil'
+// Don't hold the hero back longer than this waiting for its image.
+const IMAGE_WAIT_MS = 3000
+
+/** Resolves once the image has loaded (or failed), or after IMAGE_WAIT_MS. */
+function preloadImage(src: string): Promise<void> {
+  return new Promise((resolve) => {
+    const img = new Image()
+    const timer = setTimeout(resolve, IMAGE_WAIT_MS)
+    img.onload = img.onerror = () => {
+      clearTimeout(timer)
+      resolve()
+    }
+    img.src = src
+  })
+}
+
+function CarouselSkeleton() {
+  return (
+    <section id="home" className="container-carousel" aria-busy="true" aria-label="Memuat">
+      <div className="wrapper-carousel">
+        <div className="left-carousel skeleton-carousel">
+          <Skeleton width={220} height={30} radius={999} />
+          <div className="skeleton-carousel-lines">
+            <Skeleton width="95%" height={44} />
+            <Skeleton width="70%" height={44} />
+          </div>
+          <div className="skeleton-carousel-lines">
+            <Skeleton width="90%" height={16} />
+            <Skeleton width="60%" height={16} />
+          </div>
+          <div className="cta-carousel">
+            <Skeleton width={140} height={48} radius={999} />
+            <Skeleton width={120} height={48} radius={999} />
+          </div>
+        </div>
+        <div className="right-carousel">
+          <div className="shape-carousel shape-carousel--peach"></div>
+          <div className="shape-carousel shape-carousel--light"></div>
+          <Skeleton className="skeleton-carousel-image" radius={24} />
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function Carousel() {
   const [heroImage, setHeroImage] = useState<string>(Car)
   const [settings, setSettings] = useState<Partial<SiteSettings>>({})
+  const [loading, setLoading] = useState(true)
   const editMode = isCmsEditMode()
 
+  // Show the skeleton until the CMS text and hero image are ready, so the default
+  // content never flashes before the real one. If the API fails, show the defaults.
   useEffect(() => {
     fetchSiteSettings()
-      .then((data) => {
+      .then(async (data) => {
+        const image = data.heroImage || Car
+        await preloadImage(image)
         setSettings(data)
-        if (data.heroImage) setHeroImage(data.heroImage)
+        setHeroImage(image)
       })
       .catch(() => {})
+      .finally(() => setLoading(false))
   }, [])
 
   function patch(field: keyof SiteSettings, value: string) {
@@ -38,6 +89,8 @@ function Carousel() {
   const headline = settings.heroHeadline || DEFAULT_HEADLINE
   const subheadline = settings.heroSubheadline || DEFAULT_SUBHEADLINE
   const ctaLabel = settings.heroCtaLabel || DEFAULT_CTA_LABEL
+
+  if (loading) return <CarouselSkeleton />
 
   return (
     <section id="home" className="container-carousel">

@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import '../../css/components/BookingModal/BookingModal.css'
-import { CATEGORIES } from '../../data/cars'
+import { useCategories } from '../../data/categoryApi'
 import { fetchCars } from '../../data/carApi'
+import Skeleton from '../Skeleton/Skeleton'
 
 const CRM_API_URL = import.meta.env.VITE_CRM_API_URL || 'http://localhost:4000'
-const EVENT_OPTIONS = CATEGORIES.filter((c) => c !== 'Semua')
 
 interface BookingFormProps {
   defaultCar?: string
@@ -21,6 +21,8 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
   const [kategori, setKategori] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
   const [carNames, setCarNames] = useState<string[]>([])
+  const [carsLoading, setCarsLoading] = useState(true)
+  const eventOptions = useCategories()
 
   useEffect(() => {
     fetchCars()
@@ -28,6 +30,7 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
         setCarNames([...new Set(cars.map((c) => c.name))])
       })
       .catch(() => {})
+      .finally(() => setCarsLoading(false))
   }, [])
 
   // A car picked from its detail page must stay selectable even if it isn't in the list.
@@ -141,30 +144,38 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
             {tahuMobil ? (
               <label>
                 Mobil
-                <select value={mobil} onChange={(e) => setMobil(e.target.value)} required>
-                  <option value="" disabled>
-                    Pilih mobil
-                  </option>
-                  {carOptions.map((name) => (
-                    <option key={name} value={name}>
-                      {name}
+                {carsLoading ? (
+                  <Skeleton height={44} radius={12} />
+                ) : (
+                  <select value={mobil} onChange={(e) => setMobil(e.target.value)} required>
+                    <option value="" disabled>
+                      Pilih mobil
                     </option>
-                  ))}
-                </select>
+                    {carOptions.map((name) => (
+                      <option key={name} value={name}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </label>
             ) : (
               <label>
                 Untuk acara apa?
-                <select value={kategori} onChange={(e) => setKategori(e.target.value)} required>
-                  <option value="" disabled>
-                    Pilih jenis acara
-                  </option>
-                  {EVENT_OPTIONS.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
+                {eventOptions === null ? (
+                  <Skeleton height={44} radius={12} />
+                ) : (
+                  <select value={kategori} onChange={(e) => setKategori(e.target.value)} required>
+                    <option value="" disabled>
+                      Pilih jenis acara
                     </option>
-                  ))}
-                </select>
+                    {eventOptions.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </label>
             )}
 
@@ -172,7 +183,7 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
               <p className="error-bookingmodal">Gagal mengirim, coba lagi sebentar lagi ya.</p>
             )}
 
-            <button type="submit" className="submit-bookingmodal" disabled={status === 'submitting'}>
+            <button type="submit" className="submit-bookingmodal" disabled={status === 'submitting' || (tahuMobil ? carsLoading : eventOptions === null)}>
               {status === 'submitting' ? 'Mengirim...' : 'Kirim Permintaan Sewa'}
             </button>
           </form>

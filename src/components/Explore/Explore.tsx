@@ -2,11 +2,12 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../../css/components/Explore/Explore.css'
 import CarCatalog from '../CarCatalog/CarCatalog'
+import { ALL_CATEGORY } from '../../data/cars'
 
 const HOME_CAR_LIMIT = 6
 
 function Explore() {
-  const [category, setCategory] = useState('Semua')
+  const [category, setCategory] = useState(ALL_CATEGORY)
 
   return (
     <section id="mobil-list" className="container-explore">
@@ -18,7 +19,7 @@ function Explore() {
         <CarCatalog category={category} onCategoryChange={setCategory} showSearch={false} limit={HOME_CAR_LIMIT} />
         <div className="more-explore">
           <Link
-            to={category === 'Semua' ? '/mobil' : `/mobil?kategori=${encodeURIComponent(category)}`}
+            to={category === ALL_CATEGORY ? '/mobil' : `/mobil?kategori=${encodeURIComponent(category)}`}
             className="more-btn-explore"
           >
             Lihat Semua Mobil &rarr;

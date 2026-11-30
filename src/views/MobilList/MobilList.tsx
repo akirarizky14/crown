@@ -2,13 +2,14 @@ import { useSearchParams } from 'react-router-dom'
 import '../../css/views/MobilList/MobilList.css'
 import Footer from '../../components/Footer/Footer'
 import CarCatalog from '../../components/CarCatalog/CarCatalog'
+import { ALL_CATEGORY } from '../../data/cars'
 
 function MobilList() {
   const [searchParams, setSearchParams] = useSearchParams()
-  const activeCategory = searchParams.get('kategori') || 'Semua'
+  const activeCategory = searchParams.get('kategori') || ALL_CATEGORY
 
   const setCategory = (category: string) => {
-    if (category === 'Semua') {
+    if (category === ALL_CATEGORY) {
       searchParams.delete('kategori')
     } else {
       searchParams.set('kategori', category)

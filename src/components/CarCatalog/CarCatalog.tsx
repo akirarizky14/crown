@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../../css/components/CarCatalog/CarCatalog.css'
-import { CATEGORIES, type Car } from '../../data/cars'
+import { ALL_CATEGORY, type Car } from '../../data/cars'
+import { useCategories } from '../../data/categoryApi'
 import { fetchCars } from '../../data/carApi'
+import Skeleton from '../Skeleton/Skeleton'
 
 function FuelIcon() {
   return (
@@ -35,16 +37,19 @@ interface CarCatalogProps {
 function CarCatalog({ category, onCategoryChange, showSearch = true, limit }: CarCatalogProps) {
   const [search, setSearch] = useState('')
   const [cars, setCars] = useState<Car[]>([])
+  const [loading, setLoading] = useState(true)
+  const categories = useCategories()
 
   useEffect(() => {
     fetchCars()
       .then(setCars)
       .catch(() => setCars([]))
+      .finally(() => setLoading(false))
   }, [])
 
   const filteredCars = useMemo(() => {
     const matches = cars.filter((car) => {
-      const matchCategory = category === 'Semua' || car.category === category
+      const matchCategory = category === ALL_CATEGORY || car.category === category
       const matchSearch = car.name.toLowerCase().includes(search.toLowerCase())
       return matchCategory && matchSearch
     })
@@ -65,19 +70,37 @@ function CarCatalog({ category, onCategoryChange, showSearch = true, limit }: Ca
       )}
 
       <div className="filter-mobillist">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            className={`pill-mobillist ${category === cat ? 'is-active' : ''}`}
-            onClick={() => onCategoryChange(cat)}
-          >
-            {cat}
-          </button>
-        ))}
+        {categories === null
+          ? [80, 90, 84, 92, 104].map((w, i) => <Skeleton key={i} width={w} height={36} radius={999} />)
+          : [ALL_CATEGORY, ...categories].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                className={`pill-mobillist ${category === cat ? 'is-active' : ''}`}
+                onClick={() => onCategoryChange(cat)}
+              >
+                {cat}
+              </button>
+            ))}
       </div>
 
-      <div className="grid-mobillist">
+      <div className="grid-mobillist" aria-busy={loading}>
+        {loading &&
+          Array.from({ length: limit ?? 6 }, (_, i) => (
+            <div key={i} className="card-mobillist card-mobillist-skeleton">
+              <div className="image-card-mobillist">
+                <Skeleton height="100%" radius={0} />
+              </div>
+              <div className="info-card-mobillist">
+                <Skeleton width="70%" height={15} />
+                <Skeleton width="25%" height={11} />
+                <div className="spec-row-mobillist">
+                  <Skeleton width={60} height={11} />
+                  <Skeleton width={60} height={11} />
+                </div>
+              </div>
+            </div>
+          ))}
         {filteredCars.map((car) => (
           <Link to={`/mobil/${car.slug}`} className="card-mobillist" key={car.slug}>
             <div className="image-card-mobillist">
@@ -100,7 +123,7 @@ function CarCatalog({ category, onCategoryChange, showSearch = true, limit }: Ca
             </div>
           </Link>
         ))}
-        {filteredCars.length === 0 && (
+        {!loading && filteredCars.length === 0 && (
           <p className="empty-mobillist">Tidak ada mobil yang cocok dengan pencarianmu.</p>
         )}
       </div>
