@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import '../../css/components/BookingModal/BookingModal.css'
-import { CARS, CATEGORIES } from '../../data/cars'
+import { CATEGORIES } from '../../data/cars'
+import { fetchCars } from '../../data/carApi'
 
 const CRM_API_URL = import.meta.env.VITE_CRM_API_URL || 'http://localhost:4000'
 const EVENT_OPTIONS = CATEGORIES.filter((c) => c !== 'Semua')
@@ -19,6 +20,18 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
   const [mobil, setMobil] = useState(defaultCar || '')
   const [kategori, setKategori] = useState('')
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle')
+  const [carNames, setCarNames] = useState<string[]>([])
+
+  useEffect(() => {
+    fetchCars()
+      .then((cars) => {
+        setCarNames([...new Set(cars.map((c) => c.name))])
+      })
+      .catch(() => {})
+  }, [])
+
+  // A car picked from its detail page must stay selectable even if it isn't in the list.
+  const carOptions = defaultCar && !carNames.includes(defaultCar) ? [defaultCar, ...carNames] : carNames
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -132,9 +145,9 @@ function BookingForm({ defaultCar, onClose }: BookingFormProps) {
                   <option value="" disabled>
                     Pilih mobil
                   </option>
-                  {CARS.map((car) => (
-                    <option key={car.slug} value={car.name}>
-                      {car.name}
+                  {carOptions.map((name) => (
+                    <option key={name} value={name}>
+                      {name}
                     </option>
                   ))}
                 </select>

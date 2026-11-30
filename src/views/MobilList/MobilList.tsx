@@ -87,11 +87,13 @@ function MobilList() {
                 </div>
                 <div className="info-card-mobillist">
                   <h3>{car.name}</h3>
-                  <span className="year-mobillist">{car.year}</span>
+                  {car.year > 0 && <span className="year-mobillist">{car.year}</span>}
                   <div className="spec-row-mobillist">
-                    <span>
-                      <FuelIcon /> {car.fuel}
-                    </span>
+                    {car.fuel && (
+                      <span>
+                        <FuelIcon /> {car.fuel}
+                      </span>
+                    )}
                     <span>
                       <SeatIcon /> {car.seats} Kursi
                     </span>

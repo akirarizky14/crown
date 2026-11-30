@@ -92,20 +92,24 @@ function MobilDetail() {
             <div className="info-mobildetail">
               <div className="name-row-mobildetail">
                 <h1>{car.name}</h1>
-                <span className="rating-mobildetail">
-                  <StarIcon /> {car.rating}
-                </span>
+                {car.rating ? (
+                  <span className="rating-mobildetail">
+                    <StarIcon /> {car.rating}
+                  </span>
+                ) : null}
               </div>
-              <span className="year-mobildetail">{car.year}</span>
+              {car.year > 0 && <span className="year-mobildetail">{car.year}</span>}
 
               <div className="spec-grid-mobildetail">
-                <div className="spec-item-mobildetail">
-                  <FuelIcon />
-                  <div>
-                    <p>{car.fuel}</p>
-                    <span>Bahan Bakar</span>
+                {car.fuel && (
+                  <div className="spec-item-mobildetail">
+                    <FuelIcon />
+                    <div>
+                      <p>{car.fuel}</p>
+                      <span>Bahan Bakar</span>
+                    </div>
                   </div>
-                </div>
+                )}
                 <div className="spec-item-mobildetail">
                   <SeatIcon />
                   <div>
@@ -113,20 +117,24 @@ function MobilDetail() {
                     <span>Kapasitas</span>
                   </div>
                 </div>
-                <div className="spec-item-mobildetail">
-                  <TransmissionIcon />
-                  <div>
-                    <p>{car.transmission}</p>
-                    <span>Transmisi</span>
+                {car.transmission && (
+                  <div className="spec-item-mobildetail">
+                    <TransmissionIcon />
+                    <div>
+                      <p>{car.transmission}</p>
+                      <span>Transmisi</span>
+                    </div>
                   </div>
-                </div>
-                <div className="spec-item-mobildetail">
-                  <SpeedIcon />
-                  <div>
-                    <p>{car.topSpeed} km/h</p>
-                    <span>Top Speed</span>
+                )}
+                {car.topSpeed > 0 && (
+                  <div className="spec-item-mobildetail">
+                    <SpeedIcon />
+                    <div>
+                      <p>{car.topSpeed} km/h</p>
+                      <span>Top Speed</span>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
 
               <div className="book-row-mobildetail">
